@@ -30,6 +30,5 @@ LocalStack (simulating AWS S3, Kinesis, and Metaflow).
 `docker compose up` 
 
 ## Acknowledgment
-Created by George Tretyakov based on coding assessment prompt provided by Rad AI.
-
+Created by George Tretyakov
 11.30.2026

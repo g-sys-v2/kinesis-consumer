@@ -1,0 +1,9 @@
+boto3
+faker
+pyspark
+numpy
+pyarrow
+metaflow
+pandas
+fsspec
+s3fs

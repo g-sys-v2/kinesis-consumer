@@ -1,0 +1,60 @@
+version: '3.8'
+
+x-common-env: &common-env
+  AWS_ENDPOINT_URL: ${AWS_ENDPOINT_URL}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+  AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+
+services:
+  localstack:
+    image: localstack/localstack:1.2.0
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: kinesis,s3
+      DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+      LS_LOG: WARN
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+  article-publisher:
+    build:
+      context: .
+      dockerfile: populate-script/Dockerfile
+    volumes:
+      - ./populate-script:/app
+    environment:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      NUM_ITERATIONS: 3
+      # Adjust DATASET_SIZE_MB as needed for scalability testing.
+      DATASET_SIZE_MB: 1
+    depends_on:
+      - localstack
+
+  article-processor:
+    build:
+      context: .
+      dockerfile: process-script/Dockerfile
+    environment:
+      <<: *common-env
+      #IDLE_TIMEOUT: 60
+      #BATCH_SIZE: 100
+    depends_on:
+      localstack:
+        condition: service_healthy
+
+  article-reader:
+    build:
+      context: .
+      dockerfile: reader-script/Dockerfile
+    environment:
+      <<: *common-env
+      SAMPLE_SIZE: 50
+    depends_on:
+      localstack:
+        condition: service_healthy
+      article-processor:
+        condition: service_completed_successfully

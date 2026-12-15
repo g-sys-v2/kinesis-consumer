@@ -1,5 +1,3 @@
-# Data Engineer Take-Home Challenge: Mini ETL Pipeline
-
 ## Description
 This software spins up a set of services to simulate consumption of a text article stream. The program generates the
 stream, consumes it, enriches each record with metadata and an average wordcount, and writes the result to a local
